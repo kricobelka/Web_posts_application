@@ -1,52 +1,13 @@
-from pydantic import BaseModel, ConfigDict, field_validator
-from itertools import count
 
-class Post(BaseModel):
-    id: int
-    topic: str
-    body: str
+from sqlalchemy import MetaData, Table, Column, Integer, String, Text, Identity
 
-    @field_validator("topic", "body")
-    @classmethod
-    def validate_not_empty(cls, value):
-        if not value.strip():
-            raise ValueError("Field cannot be empty")
-        return value.strip()
+metadata = MetaData()
 
-class UpdatePost(BaseModel):
-    topic: str
-    body: str
+posts = Table(
+        "posts",
+        metadata,
+        Column("id", Integer, Identity(), primary_key=True),
+        Column("topic", String(50), nullable=False),
+        Column("body", Text, nullable=False)
+    )
 
-    @field_validator("topic", "body")
-    @classmethod
-    def valide_not_empty(cls, value):
-        if not value.strip():
-            raise ValueError("Value must be not empty")
-
-        return value.strip()
-
-class PatchPost(BaseModel):
-    topic: str | None = None
-    body: str | None = None
-    # тип тут определяется как str или None, при этом None добавляется если значение не передано
-
-    @field_validator("topic", "body")
-    @classmethod
-    def valide_not_empty(cls, value):
-        if value is None or not value.strip():
-            raise ValueError("Field cannot be empty")
-    
-        return value.strip()
-
-class CreatePost(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    
-    topic: str
-    body: str
-
-    @field_validator("topic", "body")
-    @classmethod
-    def validate_not_empty(cls, value):
-        if not value.strip():
-            raise ValueError("Field cannot be empty")
-        return value.strip()
