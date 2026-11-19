@@ -65,3 +65,18 @@ class PostRepository:
             updated_post = query_result.mappings().one_or_none()
 
         return updated_post
+
+    # def delete_post(self, post_id: int):
+    #     query = delete(posts).where(posts.c.id == post_id).returning(posts)
+    #     with self.engine.begin() as connection:
+    #         query_result = connection.execute(query)
+    #         removed_post = query_result.mappings().one_or_none()
+
+    #     return removed_post
+
+    # second way:
+    def delete_post(self, post_id: int) -> bool:
+            query = delete(posts).where(posts.c.id == post_id)
+            with self.engine.begin() as connection:
+                query_result = connection.execute(query)
+                return query_result.rowcount > 0

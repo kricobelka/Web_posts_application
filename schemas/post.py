@@ -1,5 +1,4 @@
-from pydantic import BaseModel, ConfigDict, field_validator
-from itertools import count
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 class Post(BaseModel):
     id: int
@@ -38,6 +37,13 @@ class PatchPost(BaseModel):
     
         return value.strip()
 
+    @model_validator(mode="after")
+    def validate_at_least_one_field(self):
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided for update")
+
+        return self
+
 class CreatePost(BaseModel):
     model_config = ConfigDict(extra="forbid")
     
@@ -50,3 +56,17 @@ class CreatePost(BaseModel):
         if not value.strip():
             raise ValueError("Field cannot be empty")
         return value.strip()
+
+class CreatePostResponse(BaseModel):
+    message: str
+    post: Post
+class PostsResponse(BaseModel):
+    posts: list[Post]
+class PostResponse(BaseModel):
+    post: Post
+
+class PostDeleteResponse(BaseModel):
+    message: str
+
+
+
