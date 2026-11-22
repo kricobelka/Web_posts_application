@@ -18,4 +18,6 @@ database_url = URL.create(
 engine = create_engine(database_url)
 
 
-                  
+def get_connection():
+    with engine.connect() as connection:
+        yield connection
