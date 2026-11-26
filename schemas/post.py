@@ -68,5 +68,3 @@ class PostResponse(BaseModel):
 class PostDeleteResponse(BaseModel):
     message: str
 
-
-

@@ -1,8 +1,10 @@
 
 from database import engine
 
-from models.post import metadata
+from models.post import metadata as post_metadata
+from models.user import metadata as user_metadata
 
-metadata.create_all(engine)
+post_metadata.create_all(engine)
+user_metadata.create_all(engine)
 
 print("Tables created successfully!")

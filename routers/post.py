@@ -1,9 +1,9 @@
 from repositories.post_repository import PostRepository
 from schemas.post import CreatePost, UpdatePost, PatchPost, PostResponse,PostsResponse, PostDeleteResponse, CreatePostResponse
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from database import get_connection
 
-app = FastAPI()
+router = APIRouter()
 
 post_not_exist_message = "Post doesn't exist"
 
@@ -21,19 +21,19 @@ post_not_exist_message = "Post doesn't exist"
 def get_repository(connection = Depends(get_connection)):
     return PostRepository(connection)
 
-@app.post("/posts", response_model=CreatePostResponse)
+@router.post("/posts", response_model=CreatePostResponse)
 def create_post(post: CreatePost,
                 repository: PostRepository = Depends(get_repository)):
     created_post = repository.create_post(post)
     return {"message": "Post has been created",
             "post": created_post}
 
-@app.get("/posts", response_model=PostsResponse)
+@router.get("/posts", response_model=PostsResponse)
 def get_posts(repository: PostRepository = Depends(get_repository)):
     all_posts = repository.get_posts()
     return {"posts": all_posts}
 
-@app.get("/posts/{post_id}",
+@router.get("/posts/{post_id}",
          responses= {404: {"description": post_not_exist_message}},
          response_model=PostResponse)
 def get_post_by_id(post_id: int, repository: PostRepository = Depends(get_repository)):
@@ -46,7 +46,7 @@ def get_post_by_id(post_id: int, repository: PostRepository = Depends(get_reposi
         detail=post_not_exist_message
     )
 
-@app.put("/posts/{post_id}",
+@router.put("/posts/{post_id}",
          responses={404: {"description": post_not_exist_message}}, 
          response_model=PostResponse)
 def update_post(post_id: int, post_data: UpdatePost, 
@@ -60,7 +60,7 @@ def update_post(post_id: int, post_data: UpdatePost,
         detail=post_not_exist_message
         )
 
-@app.patch("/posts/{post_id}",
+@router.patch("/posts/{post_id}",
            responses = {404: {"description": post_not_exist_message}}, 
            response_model=PostResponse)
 def update_post_partially(post_id: int, post_data: PatchPost,
@@ -75,7 +75,7 @@ def update_post_partially(post_id: int, post_data: PatchPost,
         detail=post_not_exist_message
     )
 
-@app.delete("/posts/{post_id}",
+@router.delete("/posts/{post_id}",
             responses = {404: {"description": post_not_exist_message}},
             response_model=PostDeleteResponse)
 def delete_post(post_id: int, repository: PostRepository = Depends(get_repository)):

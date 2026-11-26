@@ -1,5 +1,8 @@
-import uvicorn
-from routers.post import app
+from fastapi import FastAPI
+from routers.post import router as post_router
+from routers.user import router as user_router
 
-if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+
+app = FastAPI()
+app.include_router(post_router)
+app.include_router(user_router)
