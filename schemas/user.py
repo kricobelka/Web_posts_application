@@ -3,9 +3,10 @@ from pydantic import EmailStr, SecretStr
 import re
 
 class User(BaseModel):
+    id: int
     username: str
     email: EmailStr
-    password: SecretStr
+    password: str
 
 class CreateUser(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -36,10 +37,20 @@ class CreateUser(BaseModel):
         return username.strip()
 
 class UserResponse(BaseModel):
-    message: str
     username: str
     email: EmailStr
 
 class CreateUserResponse(BaseModel):
     message: str
-    user: User
+    user: UserResponse
+
+class VerifyUser(BaseModel):
+    email: EmailStr
+    password: SecretStr
+
+class VerifyUserResponse(BaseModel):
+    message: str
+    id: int
+    username: str
+    email: EmailStr
+    
